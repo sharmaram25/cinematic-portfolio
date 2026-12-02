@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens.
+ * The accent and background colours are set at runtime from
+ * `src/config/portfolio.ts` (theme section). The values below are fallbacks.
+ */
+@theme {
+  --color-accent: var(--accent, #ffd700);
+  --color-accent-2: var(--accent-2, #ffa500);
+  --color-bg: var(--bg, #050505);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-serif-display), ui-serif, Georgia, serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: #fff;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #000;
+  }
+
+  /* Visible keyboard focus everywhere, invisible for mouse users */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  /* Leave room for the fixed navbar when jumping to a section */
+  section[id] {
+    scroll-margin-top: 4rem;
+  }
+}
+
+/* Hide the native cursor only on devices with a precise pointer (mouse /
+   trackpad) where the custom cursor is shown. Touch devices keep defaults. */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* ── Lenis smooth scroll ─────────────────────────────────────────────────── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ── Utilities ───────────────────────────────────────────────────────────── */
+
+/* Soft ambient glow. Uses a radial gradient instead of `filter: blur()`, which
+   is far cheaper to paint, especially on mobile GPUs. */
+@utility glow {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--glow-color, var(--color-accent)) 11%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Film grain overlay, a static SVG so it costs nothing per frame. */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+@utility grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@utility text-balance-safe {
+  text-wrap: balance;
+}
+
+/* Elements animated in by GSAP start hidden only when JS + motion are on,
+   so content is never invisible if scripts fail or motion is reduced. */
+html.js-motion [data-reveal],
+html.js-motion [data-hero-image],
+html.js-motion [data-hero-fade] {
+  opacity: 0;
+}
+html.js-motion [data-word] {
+  opacity: 0.15;
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
+html.reduce-motion {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scroll-hint {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+/* Scrambled text stays hidden until its first glyph frame is painted */
+html.js-motion [data-scramble] {
+  visibility: hidden;
+}
